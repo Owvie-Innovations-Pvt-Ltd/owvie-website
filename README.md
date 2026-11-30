@@ -30,4 +30,3 @@ rm -rf _site
 
 A new top-level file or folder must be added to the copy list in both places, or it will not be published.
 
-`CNAME` and `.nojekyll` are left over from GitHub Pages and can be deleted once GitHub Pages is switched off for this repo.
