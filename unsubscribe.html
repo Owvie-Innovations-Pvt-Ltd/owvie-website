@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Email preferences · Owvie</title>
+<style>
+  :root { --bg:#f5f0e6; --card:#ffffff; --ink:#1a1228; --body:#33294a; --muted:#7a6f95; --purple:#5B2C8F; --gold:#F5A623; --line:#e8e0f0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1a1228; --card:#2a1f3d; --ink:#ece8f7; --body:#ece8f7; --muted:#b3a9cc; --line:#3d3156; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--body); -webkit-font-smoothing:antialiased;
+         font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:48px 16px; }
+  .card { background:var(--card); border-radius:16px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .band { background:var(--purple); padding:28px 24px; text-align:center; color:#fff; font-size:22px; font-weight:700; letter-spacing:.3px; }
+  .in { padding:32px 28px 28px; }
+  h1 { margin:0 0 14px; font-size:22px; line-height:30px; font-weight:600; color:var(--ink); }
+  p { margin:0 0 16px; font-size:16px; line-height:24px; }
+  .small { font-size:13px; line-height:20px; color:var(--muted); }
+  button { appearance:none; border:0; cursor:pointer; font:inherit; font-weight:600; border-radius:12px; padding:14px 26px; min-height:48px; }
+  .primary { background:var(--gold); color:#1a1228; }
+  .link { background:none; color:var(--muted); text-decoration:underline; padding:14px 8px; }
+  button:disabled { opacity:.6; cursor:default; }
+  button:focus-visible { outline:3px solid var(--purple); outline-offset:2px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <div class="band">Owvie</div>
+    <div class="in">
+      <section id="ask">
+        <h1>Stop emails from Owvie?</h1>
+        <p>You will no longer get emails about stories, your free preview or offers.</p>
+        <p class="small">We will still email you about your own subscription, such as a payment problem or a confirmation that a plan has ended.</p>
+        <button class="primary" id="stop" type="button">Stop the emails</button>
+      </section>
+      <section id="done" hidden>
+        <h1>You are unsubscribed</h1>
+        <p>We won't send you any more of these emails.</p>
+        <button class="link" id="undo" type="button">I changed my mind, keep sending them</button>
+      </section>
+      <section id="back" hidden>
+        <h1>You are subscribed again</h1>
+        <p>Nothing has changed. You will keep getting emails from Owvie.</p>
+      </section>
+      <section id="bad" hidden>
+        <h1>This link did not work</h1>
+        <p>Open the Unsubscribe link from your most recent Owvie email, or write to <a href="mailto:support@owvie.com">support@owvie.com</a> and we will do it for you.</p>
+      </section>
+      <p class="small" id="err" role="alert" hidden>Something went wrong. Please try again in a moment.</p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var API = 'https://kjbpogwnomdhypxrtvnq.supabase.co/functions/v1/email_unsubscribe';
+  var q = new URLSearchParams(location.search);
+  var a = q.get('a') || '', t = q.get('t') || '';
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) {
+    ['ask', 'done', 'back', 'bad'].forEach(function (s) { $(s).hidden = s !== id; });
+    $('err').hidden = true;
+  }
+  if (!a || !t) { show('bad'); return; }
+  function send(undo, btn, next) {
+    btn.disabled = true; $('err').hidden = true;
+    fetch(API + '?a=' + encodeURIComponent(a) + '&t=' + encodeURIComponent(t) + (undo ? '&undo=1' : ''), { method: 'POST' })
+      .then(function (r) {
+        if (r.status === 400 || r.status === 403) { show('bad'); return; }
+        if (!r.ok) throw new Error('failed');
+        show(next);
+      })
+      .catch(function () { $('err').hidden = false; })
+      .then(function () { btn.disabled = false; });
+  }
+  $('stop').addEventListener('click', function () { send(false, $('stop'), 'done'); });
+  $('undo').addEventListener('click', function () { send(true, $('undo'), 'back'); });
+})();
+</script>
+</body>
+</html>
